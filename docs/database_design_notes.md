@@ -110,6 +110,7 @@ The database includes the following relationships:
 - One appointment has one status.
 - One appointment can have one session note.
 - Professionals and specialties have a many-to-many relationship.
+- When an appointment or evaluation is linked to a treatment plan, the patient and professional must match that same treatment plan.
 
 ## Normalization Decisions
 
@@ -192,6 +193,7 @@ This database includes several business rules:
 - A treatment plan must belong to one patient and one professional.
 - Therapy goals must belong to a treatment plan.
 - A completed goal must have an achieved date.
+- An appointment or evaluation cannot reference a treatment plan that belongs to a different patient or professional.
 - Pain levels must be between 0 and 10.
 - Mobility and strength scores must be between 0 and 100.
 - Session notes must be linked to an existing appointment.

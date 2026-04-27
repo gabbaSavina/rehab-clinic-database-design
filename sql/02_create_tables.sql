@@ -86,6 +86,9 @@ CREATE TABLE treatment_plans (
         FOREIGN KEY (professional_id)
         REFERENCES professionals(professional_id),
 
+    CONSTRAINT uq_treatment_plan_patient_professional
+        UNIQUE (treatment_plan_id, patient_id, professional_id),
+
     CONSTRAINT chk_frequency_per_week
         CHECK (frequency_per_week IS NULL OR frequency_per_week > 0),
 
@@ -133,9 +136,9 @@ CREATE TABLE appointments (
         FOREIGN KEY (professional_id)
         REFERENCES professionals(professional_id),
 
-    CONSTRAINT fk_appointments_treatment_plan
-        FOREIGN KEY (treatment_plan_id)
-        REFERENCES treatment_plans(treatment_plan_id),
+    CONSTRAINT fk_appointments_treatment_plan_context
+        FOREIGN KEY (treatment_plan_id, patient_id, professional_id)
+        REFERENCES treatment_plans(treatment_plan_id, patient_id, professional_id),
 
     CONSTRAINT fk_appointments_status
         FOREIGN KEY (status_id)
@@ -187,9 +190,9 @@ CREATE TABLE evaluations (
         FOREIGN KEY (professional_id)
         REFERENCES professionals(professional_id),
 
-    CONSTRAINT fk_evaluations_treatment_plan
-        FOREIGN KEY (treatment_plan_id)
-        REFERENCES treatment_plans(treatment_plan_id),
+    CONSTRAINT fk_evaluations_treatment_plan_context
+        FOREIGN KEY (treatment_plan_id, patient_id, professional_id)
+        REFERENCES treatment_plans(treatment_plan_id, patient_id, professional_id),
 
     CONSTRAINT chk_mobility_score
         CHECK (mobility_score IS NULL OR mobility_score BETWEEN 0 AND 100),

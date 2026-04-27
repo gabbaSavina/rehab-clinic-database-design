@@ -97,6 +97,7 @@ For example:
 - Session notes use a one-to-one relationship with appointments, which reflects the rule that each appointment can have at most one clinical note.
 - Treatment plans act as the central clinical context for goals, appointments and evaluations, helping connect planning, execution and follow-up.
 - Composite referential integrity is used so appointments and evaluations cannot reference a treatment plan belonging to a different patient or professional.
+- Triggers are used to prevent overlapping appointment time ranges for the same professional unless the appointment is cancelled.
 - CHECK constraints are used to protect business rules such as positive duration, valid score ranges and coherent date logic.
 
 ## ERD
@@ -145,6 +146,8 @@ The project includes reusable views such as:
 
 These views make it easier to reuse common joins for reporting and analysis.
 
+The professional workload view separates scheduled, completed, cancelled and no-show appointments so workload is not interpreted only from raw totals.
+
 ## Indexing Strategy
 
 Indexes were added to support common queries related to:
@@ -157,6 +160,8 @@ Indexes were added to support common queries related to:
 - Evaluations by patient, professional and date.
 
 A composite index on `appointments(professional_id, appointment_datetime)` supports scheduling queries and helps search appointments for a professional at a specific date and time.
+
+The indexing strategy also avoids redundant indexes when the same access pattern is already covered by a unique constraint or a composite index.
 
 ## How to Run
 
@@ -196,9 +201,8 @@ No real patient data is included.
 
 ## Future Improvements
 
-- Add an ERD diagram.
 - Add stored procedures for common workflows.
-- Add triggers for audit logs or clinical changes.
+- Add audit triggers for sensitive clinical changes.
 - Add user and role tables for access control.
 - Add appointment cancellation reasons.
 - Add more realistic rehabilitation evaluation scales.

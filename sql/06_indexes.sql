@@ -27,9 +27,6 @@ ON treatment_plans(start_date);
 CREATE INDEX idx_appointments_patient_id
 ON appointments(patient_id);
 
-CREATE INDEX idx_appointments_professional_id
-ON appointments(professional_id);
-
 CREATE INDEX idx_appointments_status_id
 ON appointments(status_id);
 
@@ -50,9 +47,6 @@ CREATE INDEX idx_therapy_goals_target_date
 ON therapy_goals(target_date);
 
 -- Session notes
-CREATE INDEX idx_session_notes_appointment_id
-ON session_notes(appointment_id);
-
 CREATE INDEX idx_session_notes_pain_level
 ON session_notes(pain_level);
 

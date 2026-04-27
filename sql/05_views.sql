@@ -59,10 +59,16 @@ CREATE OR REPLACE VIEW vw_professional_workload AS
 SELECT
     pr.professional_id,
     CONCAT(pr.first_name, ' ', pr.last_name) AS professional_name,
-    COUNT(a.appointment_id) AS total_appointments
+    COUNT(a.appointment_id) AS total_appointments,
+    SUM(CASE WHEN aps.status_name = 'completed' THEN 1 ELSE 0 END) AS completed_appointments,
+    SUM(CASE WHEN aps.status_name = 'scheduled' THEN 1 ELSE 0 END) AS scheduled_appointments,
+    SUM(CASE WHEN aps.status_name = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_appointments,
+    SUM(CASE WHEN aps.status_name = 'no_show' THEN 1 ELSE 0 END) AS no_show_appointments
 FROM professionals pr
 LEFT JOIN appointments a
     ON pr.professional_id = a.professional_id
+LEFT JOIN appointment_status aps
+    ON a.status_id = aps.status_id
 GROUP BY pr.professional_id, professional_name;
 
 -- 5. Evaluation summary by patient

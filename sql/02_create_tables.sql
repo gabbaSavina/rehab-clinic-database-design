@@ -203,3 +203,58 @@ CREATE TABLE evaluations (
     CONSTRAINT chk_evaluation_pain_level
         CHECK (pain_level IS NULL OR pain_level BETWEEN 0 AND 10)
 ) ENGINE=InnoDB;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_appointments_prevent_overlap_insert
+BEFORE INSERT ON appointments
+FOR EACH ROW
+BEGIN
+    IF NEW.status_id <> (
+        SELECT status_id
+        FROM appointment_status
+        WHERE status_name = 'cancelled'
+    ) THEN
+        IF EXISTS (
+            SELECT 1
+            FROM appointments a
+            JOIN appointment_status aps
+                ON a.status_id = aps.status_id
+            WHERE a.professional_id = NEW.professional_id
+              AND aps.status_name <> 'cancelled'
+              AND NEW.appointment_datetime < DATE_ADD(a.appointment_datetime, INTERVAL a.duration_minutes MINUTE)
+              AND DATE_ADD(NEW.appointment_datetime, INTERVAL NEW.duration_minutes MINUTE) > a.appointment_datetime
+        ) THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Appointment overlaps with another appointment for the same professional.';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER trg_appointments_prevent_overlap_update
+BEFORE UPDATE ON appointments
+FOR EACH ROW
+BEGIN
+    IF NEW.status_id <> (
+        SELECT status_id
+        FROM appointment_status
+        WHERE status_name = 'cancelled'
+    ) THEN
+        IF EXISTS (
+            SELECT 1
+            FROM appointments a
+            JOIN appointment_status aps
+                ON a.status_id = aps.status_id
+            WHERE a.professional_id = NEW.professional_id
+              AND aps.status_name <> 'cancelled'
+              AND a.appointment_id <> NEW.appointment_id
+              AND NEW.appointment_datetime < DATE_ADD(a.appointment_datetime, INTERVAL a.duration_minutes MINUTE)
+              AND DATE_ADD(NEW.appointment_datetime, INTERVAL NEW.duration_minutes MINUTE) > a.appointment_datetime
+        ) THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Appointment overlaps with another appointment for the same professional.';
+        END IF;
+    END IF;
+END$$
+
+DELIMITER ;

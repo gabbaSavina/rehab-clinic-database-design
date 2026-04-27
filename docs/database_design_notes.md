@@ -16,6 +16,7 @@ The database was designed with the following goals:
 - Avoid unnecessary data duplication.
 - Use primary keys and foreign keys to preserve relationships between entities.
 - Use constraints to protect data quality.
+- Use triggers where needed to enforce scheduling rules that cannot be covered by simple keys or checks.
 - Support operational queries, such as appointments by professional or active treatment plans.
 - Support analytical queries, such as treatment status, professional workload and patient evaluations.
 - Reflect a real healthcare rehabilitation domain using structured SQL design.
@@ -190,6 +191,7 @@ Examples:
 This database includes several business rules:
 
 - A professional cannot have two appointments at the same date and time.
+- A professional cannot have overlapping appointment time ranges unless the appointment is cancelled.
 - A treatment plan must belong to one patient and one professional.
 - Therapy goals must belong to a treatment plan.
 - A completed goal must have an achieved date.
@@ -202,6 +204,8 @@ This database includes several business rules:
 ## Indexing Strategy
 
 Indexes were added to support common queries and improve performance.
+
+The indexing strategy avoids duplicating indexes that are already covered by unique constraints or by the leftmost columns of composite indexes.
 
 The project includes indexes for:
 
@@ -230,6 +234,8 @@ Examples:
 - `vw_patient_evaluation_summary`
 
 These views make it easier to query frequently used information without rewriting complex joins.
+
+For example, `vw_professional_workload` separates total appointments from completed, scheduled, cancelled and no-show counts so workload reporting is more meaningful.
 
 ## Analytical Use Cases
 
